@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Company App</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  header { text-align:center; margin-bottom:20px; }
+  header h1 { margin:0; font-size:28px; }
+  header h3 { margin:5px 0; font-size:20px; }
+  header p { margin:0; font-size:16px; }
+
+  nav { margin-bottom:20px; }
+  nav button {
+    margin-right:10px; padding:8px 15px; border:none; border-radius:5px;
+    color:white; font-weight:bold; cursor:pointer; transition:0.3s;
+  }
+  nav button:nth-child(1){ background:#2196F3; } nav button:nth-child(1):hover{background:#0b7dda;}
+  nav button:nth-child(2){ background:#4CAF50; } nav button:nth-child(2):hover{background:#45a049;}
+  nav button:nth-child(3){ background:#ff9800; } nav button:nth-child(3):hover{background:#e68a00;}
+  nav button:nth-child(4){ background:#9c27b0; } nav button:nth-child(4):hover{background:#7b1fa2;}
+  nav button:nth-child(5){ background:#e91e63; } nav button:nth-child(5):hover{background:#ad1457;}
+
+  section { display:none; padding:15px; border-radius:8px; }
+  #setup { background:#e3f2fd; }
+  #collection { background:#e8f5e9; }
+  #return { background:#fff3e0; }
+  #report { background:#f3e5f5; }
+  #documents { background:#fce4ec; }
+
+  form label { display:block; margin-top:10px; }
+  form input, form select { padding:5px; margin-top:3px; width:250px; }
+  form button {
+    margin-top:10px; padding:8px 15px; border:none; border-radius:5px;
+    background:#2196F3; color:white; font-weight:bold; cursor:pointer;
+  }
+  form button:hover{ background:#0b7dda; }
+
+  table { border-collapse:collapse; margin-top:10px; width:100%; }
+  th,td { border:1px solid #999; padding:6px; text-align:left; }
+  th { background:#ddd; }
+
+  .editBtn { color:#ff9800; cursor:pointer; font-weight:bold; }
+  .deleteBtn { color:#f44336; cursor:pointer; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The Acme Laboratories LTD</h1>
+  <h3>MD AKBOR HUSSEN</h3>
+  <p>Base Town: Madhabpur South</p>
+</header>
+
+<nav>
+  <button onclick="showSection('setup')">Employee/Shop Setup</button>
+  <button onclick="showSection('collection')">Collection</button>
+  <button onclick="showSection('return')">Return</button>
+  <button onclick="showSection('report')">Reports</button>
+  <button onclick="showSection('documents')">Documents</button>
+</nav>
+
+<!-- Setup -->
+<section id="setup">
+  <h2>Employee/Shop/Bazar Setup</h2>
+  <form id="setupForm">
+    <label>Employee ID: <input type="text" id="empId" required></label>
+    <label>Employee Name: <input type="text" id="empName" required></label>
+    <label>Shop Name: <input type="text" id="shopName" required></label>
+    <label>Bazar Name: <input type="text" id="bazarName" required></label>
+    <button type="submit">Save</button>
+  </form>
+  <table id="setupTable"></table>
+</section>
+
+<!-- Collection -->
+<section id="collection">
+  <h2>Collection Entry</h2>
+  <form id="collForm">
+    <label>Date: <input type="date" id="collDate" required></label>
+    <label>Employee ID:
+      <select id="collEmp" required></select>
+    </label>
+    <label>Shop Name: <input type="text" id="collShop" list="shopList" required></label>
+    <datalist id="shopList"></datalist>
+    <label>Bazar: <input type="text" id="collBazar" list="bazarList" required></label>
+    <datalist id="bazarList"></datalist>
+    <label>Amount: <input type="number" id="collAmt" required></label>
+    <button type="submit">Add</button>
+  </form>
+  <table id="collTable"></table>
+</section>
+
+<!-- Return -->
+<section id="return">
+  <h2>Return Entry</h2>
+  <form id="retForm">
+    <label>Date: <input type="date" id="retDate" required></label>
+    <label>Employee ID:
+      <select id="retEmp" required></select>
+    </label>
+    <label>Shop Name: <input type="text" id="retShop" list="shopList2" required></label>
+    <datalist id="shopList2"></datalist>
+    <label>Bazar: <input type="text" id="retBazar" list="bazarList2" required></label>
+    <datalist id="bazarList2"></datalist>
+    <label>Amount: <input type="number" id="retAmt" required></label>
+    <button type="submit">Add</button>
+  </form>
+  <table id="retTable"></table>
+</section>
+
+<!-- Reports -->
+<section id="report">
+  <h2>Reports</h2>
+  <form id="reportForm">
+    <label>From: <input type="date" id="repFrom"></label>
+    <label>To: <input type="date" id="repTo"></label>
+    <label>Employee ID: <select id="repEmp"><option value="">All</option></select></label>
+    <label>Shop: <input type="text" id="repShop"></label>
+    <label>Bazar: <input type="text" id="repBazar"></label>
+    <button type="submit">Generate</button>
+  </form>
+  <h3>Collection Report</h3>
+  <table id="repColl"></table>
+  <h3>Return Report</h3>
+  <table id="repRet"></table>
+  <div id="repSummary"></div>
+  <button id="printBtn" style="display:none; margin-top:15px;">Print Report</button>
+</section>
+
+<!-- Documents -->
+<section id="documents">
+  <h2>Documents Record</h2>
+  <form id="docForm">
+    <label>Date: <input type="date" id="docDate" required></label>
+    <label>Title: <input type="text" id="docTitle" required></label>
+    <label>Details: <input type="text" id="docDetails" required></label>
+    <button type="submit">Save</button>
+  </form>
+  <table id="docTable"></table>
+</section>
+
+<script>
+let employees=JSON.parse(localStorage.getItem("employees")||"[]");
+let collections=JSON.parse(localStorage.getItem("collections")||"[]");
+let returns=JSON.parse(localStorage.getItem("returns")||"[]");
+let documents=JSON.parse(localStorage.getItem("documents")||"[]");
+
+function saveData(){ 
+  localStorage.setItem("employees",JSON.stringify(employees));
+  localStorage.setItem("collections",JSON.stringify(collections));
+  localStorage.setItem("returns",JSON.stringify(returns));
+  localStorage.setItem("documents",JSON.stringify(documents));
+}
+
+function showSection(id){
+  document.querySelectorAll("section").forEach(s=>s.style.display="none");
+  document.getElementById(id).style.display="block";
+}
+
+function renderSetup(){
+  let rows="<tr><th>ID</th><th>Name</th><th>Shop</th><th>Bazar</th></tr>";
+  employees.forEach(e=>rows+=`<tr><td>${e.id}</td><td>${e.name}</td><td>${e.shop}</td><td>${e.bazar}</td></tr>`);
+  setupTable.innerHTML=rows;
+  collEmp.innerHTML=retEmp.innerHTML=repEmp.innerHTML='<option value="">Select</option>';
+  employees.forEach(e=>{
+    collEmp.innerHTML+=`<option value="${e.id}">${e.id}</option>`;
+    retEmp.innerHTML+=`<option value="${e.id}">${e.id}</option>`;
+    repEmp.innerHTML+=`<option value="${e.id}">${e.id}</option>`;
+  });
+  shopList.innerHTML=shopList2.innerHTML="";
+  bazarList.innerHTML=bazarList2.innerHTML="";
+  employees.forEach(e=>{
+    shopList.innerHTML+=`<option value="${e.shop}">`;
+    shopList2.innerHTML+=`<option value="${e.shop}">`;
+    bazarList.innerHTML+=`<option value="${e.bazar}">`;
+    bazarList2.innerHTML+=`<option value="${e.bazar}">`;
+  });
+}
+
+setupForm.onsubmit=e=>{
+  e.preventDefault();
+  employees.push({id:empId.value,name:empName.value,shop:shopName.value,bazar:bazarName.value});
+  saveData(); renderSetup(); setupForm.reset();
+};
+
+function renderColl(){
+  let rows="<tr><th>Date</th><th>ID</th><th>Shop</th><th>Bazar</th><th>Amount</th></tr>";
+  collections.forEach((c,i)=>rows+=`<tr><td>${c.date}</td><td>${c.id}</td><td>${c.shop}</td><td>${c.bazar}</td><td>${c.amount}</td></tr>`);
+  collTable.innerHTML=rows;
+}
+collForm.onsubmit=e=>{
+  e.preventDefault();
+  collections.push({date:collDate.value,id:collEmp.value,shop:collShop.value,bazar:collBazar.value,amount:+collAmt.value});
+  saveData(); renderColl(); collForm.reset();
+};
+
+function renderRet(){
+  let rows="<tr><th>Date</th><th>ID</th><th>Shop</th><th>Bazar</th><th>Amount</th></tr>";
+  returns.forEach(r=>rows+=`<tr><td>${r.date}</td><td>${r.id}</td><td>${r.shop}</td><td>${r.bazar}</td><td>${r.amount}</td></tr>`);
+  retTable.innerHTML=rows;
+}
+retForm.onsubmit=e=>{
+  e.preventDefault();
+  returns.push({date:retDate.value,id:retEmp.value,shop:retShop.value,bazar:retBazar.value,amount:+retAmt.value});
+  saveData(); renderRet(); retForm.reset();
+};
+
+function renderDoc(){
+  let rows="<tr><th>Date</th><th>Title</th><th>Details</th></tr>";
+  documents.forEach(d=>rows+=`<tr><td>${d.date}</td><td>${d.title}</td><td>${d.details}</td></tr>`);
+  docTable.innerHTML=rows;
+}
+docForm.onsubmit=e=>{
+  e.preventDefault();
+  documents.push({date:docDate.value,title:docTitle.value,details:docDetails.value});
+  saveData(); renderDoc(); docForm.reset();
+};
+
+reportForm.onsubmit=e=>{
+  e.preventDefault();
+  let from=repFrom.value,to=repTo.value,emp=repEmp.value,shop=repShop.value,bazar=repBazar.value;
+
+  function filterData(data){
+    return data.filter(c=>{
+      if(from && c.date<from) return false;
+      if(to && c.date>to) return false;
+      if(emp && c.id!==emp) return false;
+      if(shop && c.shop!==shop) return false;
+      if(bazar && c.bazar!==bazar) return false;
+      return true;
+    });
+  }
+
+  let cdata=filterData(collections);
+  let rdata=filterData(returns);
+
+  let crow="<tr><th>Date</th><th>ID</th><th>Shop</th><th>Bazar</th><th>Amount</th></tr>";
+  let ctot=0; cdata.forEach(c=>{crow+=`<tr><td>${c.date}</td><td>${c.id}</td><td>${c.shop}</td><td>${c.bazar}</td><td>${c.amount}</td></tr>`; ctot+=c.amount;});
+  repColl.innerHTML=crow;
+
+  let rrow="<tr><th>Date</th><th>ID</th><th>Shop</th><th>Bazar</th><th>Amount</th></tr>";
+  let rtot=0; rdata.forEach(r=>{rrow+=`<tr><td>${r.date}</td><td>${r.id}</td><td>${r.shop}</td><td>${r.bazar}</td><td>${r.amount}</td></tr>`; rtot+=r.amount;});
+  repRet.innerHTML=rrow;
+
+  repSummary.innerHTML= emp ? `<b>Subtotal for ${emp}: Collection=${ctot}, Return=${rtot}</b><br><b>Grand Total: ${ctot-rtot}</b>` : `<b>Grand Total: Collection=${ctot}, Return=${rtot}, Net=${ctot-rtot}</b>`;
+
+  document.getElementById("printBtn").style.display=(cdata.length||rdata.length)?"inline-block":"none";
+};
+
+printBtn.onclick=()=>{
+  let content=`<h2>Report</h2><h3>Collection Report</h3>${repColl.outerHTML}<h3>Return Report</h3>${repRet.outerHTML}<div>${repSummary.innerHTML}</div>`;
+  let w=window.open("","_blank","width=900,height=700"); w.document.write(content); w.print();
+};
+
+renderSetup(); renderColl(); renderRet(); renderDoc();
+showSection('setup');
+</script>
+
+</body>
+</html>
